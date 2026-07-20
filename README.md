@@ -66,17 +66,27 @@ Each paper gets its own directory, named `<slugified-title>_<arxiv-id>`:
 
 ```
 research/papers/<paper_title>_<arxiv_id>/
-  paper_full_text.md   # extracted full text
-  paper_summary.md      # the "Full detail" card, incl. figures/tables
-  figures/               # downloaded figure images + manifest.json (captions)
-  tables/                 # extracted tables as .html + manifest.json (captions)
+  paper_full_text.md                              # extracted full text
+  figures/                                          # downloaded images + manifest.json (captions)
+  tables/                                            # extracted tables as .html + manifest.json (captions)
+  paper_summary_<provider>_<model>.md               # e.g. paper_summary_claude_claude_sonnet_4_5.md
+  paper_summary_<provider>_<model>.html             # same content, styled standalone page w/ embedded figures & tables
 ```
 
-**If a paper was already downloaded**, the notebook reuses its cached
-`paper_full_text.md`, `figures/`, and `tables/` instead of re-fetching from arXiv --
-useful when re-running with a different `PROVIDER`/model, since the (identical) full
-text doesn't need to be re-fetched to get a fresh summary. Delete a paper's directory
-to force a re-fetch.
+Two independent cache layers:
+
+- **Text/figures/tables** -- if a paper was already downloaded, its cached
+  `paper_full_text.md`, `figures/`, and `tables/` are reused instead of re-fetching
+  from arXiv, regardless of which provider/model you're using.
+- **Summary** -- each `PROVIDER`/model combo gets its own
+  `paper_summary_<provider>_<model>.md`. If that file already exists, its content is
+  parsed back in and reused **with no LLM call** -- re-running with the same model is
+  free and instant. Switching `PROVIDER` or the model string produces a new file
+  alongside any existing ones (nothing is overwritten), so you can compare how
+  different models summarized the same paper.
+
+Delete a paper's directory (or just the specific `paper_summary_*` file) to force a
+re-fetch/re-summarize.
 
 `research/papers/` is gitignored -- it's a local cache, not meant to be committed.
 
