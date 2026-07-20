@@ -4,6 +4,6 @@ requests
 beautifulsoup4
 pydantic>=2
 python-dotenv
-anthropic
+anthropic>=0.70  # needs a recent SDK for client.models.list()
 google-genai
 openai
