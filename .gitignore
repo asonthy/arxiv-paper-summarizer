@@ -4,4 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 paper_summaries.xlsx
 .venv/
-research/papers/
+papers/

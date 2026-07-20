@@ -58,37 +58,47 @@ Running the rest of the notebook fetches each paper, summarizes it, and renders:
 1. A compact styled table of every column.
 2. A full-detail card per paper, followed by its actual figures/tables.
 3. `paper_summaries.xlsx` written to the project root.
-4. Per-paper files under `research/papers/` (see below).
+4. Per-paper files under `papers/` (see below).
 
-## Per-paper cache (`research/papers/`)
+## Per-paper cache (`papers/`)
 
 Each paper gets its own directory, named `<slugified-title>_<arxiv-id>`:
 
 ```
-research/papers/<paper_title>_<arxiv_id>/
-  paper_full_text.md                              # extracted full text
-  figures/                                          # downloaded images + manifest.json (captions)
-  tables/                                            # extracted tables as .html + manifest.json (captions)
-  paper_summary_<provider>_<model>.md               # e.g. paper_summary_claude_claude_sonnet_4_5.md
-  paper_summary_<provider>_<model>.html             # same content, styled standalone page w/ embedded figures & tables
+papers/<paper_title>_<arxiv_id>/
+  paper_full_text.md                                # extracted full text (flat)
+  paper_full_text_with_layout.md                     # same text, with the paper's original headings preserved
+  figures/                                            # downloaded images + manifest.json (captions)
+  tables/                                             # extracted tables as .html + manifest.json (captions)
+  paper_summary_<provider>_<model>.md                 # structured summary, e.g. paper_summary_claude_claude_sonnet_4_5.md
+  paper_summary_<provider>_<model>.html               # same content, styled standalone page w/ embedded figures & tables
+  paper_summary_with_layout_<model>.md                # layout-preserving summary (see below)
 ```
 
-Two independent cache layers:
+Three independent cache layers, all gitignored (`papers/` is a local cache, not meant
+to be committed):
 
-- **Text/figures/tables** -- if a paper was already downloaded, its cached
-  `paper_full_text.md`, `figures/`, and `tables/` are reused instead of re-fetching
-  from arXiv, regardless of which provider/model you're using.
-- **Summary** -- each `PROVIDER`/model combo gets its own
+- **Text/figures/tables** -- if a paper was already downloaded, its cached text files,
+  `figures/`, and `tables/` are reused instead of re-fetching from arXiv, regardless
+  of which provider/model you're using.
+- **Structured summary** -- each `PROVIDER`/model combo gets its own
   `paper_summary_<provider>_<model>.md`. If that file already exists, its content is
   parsed back in and reused **with no LLM call** -- re-running with the same model is
   free and instant. Switching `PROVIDER` or the model string produces a new file
   alongside any existing ones (nothing is overwritten), so you can compare how
   different models summarized the same paper.
+- **Layout-preserving summary** -- a second, independent kind of summary:
+  `paper_summary_with_layout_<model>.md` mirrors the paper's own section headings
+  exactly (same text, same nesting, same order) with each section's content replaced
+  by a concise summary of *only* that section -- good for skimming a paper in its own
+  shape rather than a re-organized one. Uses a separate prompt that explicitly
+  instructs the model to leave headings untouched. Cached the same way -- if the file
+  already exists for the current model, it's read back as-is with no LLM call.
+  Skipped entirely for papers with no HTML rendering (nothing to preserve the layout
+  of).
 
-Delete a paper's directory (or just the specific `paper_summary_*` file) to force a
+Delete a paper's directory (or just a specific `paper_summary*` file) to force a
 re-fetch/re-summarize.
-
-`research/papers/` is gitignored -- it's a local cache, not meant to be committed.
 
 ## Notes
 
