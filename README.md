@@ -8,6 +8,10 @@ Short Summary, Long Summary, Techniques Used, Key Results, Key Graphs, Source Co
 Location, arXiv URL (clickable), Limitations, Future Research Directions, Metrics
 Used.
 
+The full-detail view also pulls each paper's **actual figures and tables** from
+arXiv's HTML rendering and displays them inline -- real images and rendered tables,
+not just the model's text description of them.
+
 ## Setup
 
 1. Install dependencies:
