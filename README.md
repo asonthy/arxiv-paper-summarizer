@@ -4,9 +4,9 @@ Give it a list of arXiv IDs or URLs and it fetches each paper's metadata and ful
 text, sends it to **Claude**, **Gemini**, or **OpenAI** for a structured read, and
 assembles the results into a table (and an `.xlsx`) with one row per paper:
 
-Short Summary, Long Summary, Techniques Used, Key Results, Key Graphs, Source Code
-Location, arXiv URL (clickable), Limitations, Future Research Directions, Metrics
-Used.
+Short Summary, Long Summary, Key Takeaways, Techniques Used, Key Results, Key Graphs,
+Source Code Location, arXiv URL (clickable), Limitations, Future Research Directions,
+Metrics Used.
 
 The full-detail view also pulls each paper's **actual figures and tables** from
 arXiv's HTML rendering and displays them inline -- real images and rendered tables,
@@ -56,13 +56,35 @@ In the notebook:
 
 Running the rest of the notebook fetches each paper, summarizes it, and renders:
 1. A compact styled table of every column.
-2. A full-detail card per paper.
+2. A full-detail card per paper, followed by its actual figures/tables.
 3. `paper_summaries.xlsx` written to the project root.
+4. Per-paper files under `research/papers/` (see below).
+
+## Per-paper cache (`research/papers/`)
+
+Each paper gets its own directory, named `<slugified-title>_<arxiv-id>`:
+
+```
+research/papers/<paper_title>_<arxiv_id>/
+  paper_full_text.md   # extracted full text
+  paper_summary.md      # the "Full detail" card, incl. figures/tables
+  figures/               # downloaded figure images + manifest.json (captions)
+  tables/                 # extracted tables as .html + manifest.json (captions)
+```
+
+**If a paper was already downloaded**, the notebook reuses its cached
+`paper_full_text.md`, `figures/`, and `tables/` instead of re-fetching from arXiv --
+useful when re-running with a different `PROVIDER`/model, since the (identical) full
+text doesn't need to be re-fetched to get a fresh summary. Delete a paper's directory
+to force a re-fetch.
+
+`research/papers/` is gitignored -- it's a local cache, not meant to be committed.
 
 ## Notes
 
 - Full paper text is pulled from arXiv's HTML rendering (`arxiv.org/html/<id>`);
-  papers without one (mostly pre-2023) fall back to abstract-only summarization.
+  papers without one (mostly pre-2023) fall back to abstract-only summarization (and
+  aren't cached, since there's nothing to reuse).
 - `notebooks/.env` is gitignored -- never commit real API keys.
 - Free-tier Gemini keys typically have **zero quota for `-pro` models**; if you hit a
   404 or 429 on `GEMINI_MODEL`, switch to a `-flash` model (the default,
