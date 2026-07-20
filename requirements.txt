@@ -2,6 +2,7 @@ pandas
 openpyxl
 requests
 beautifulsoup4
+markdown
 pydantic>=2
 python-dotenv
 anthropic

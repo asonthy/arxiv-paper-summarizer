@@ -73,6 +73,7 @@ papers/<paper_title>_<arxiv_id>/
   paper_summary_<provider>_<model>.md                 # structured summary, e.g. paper_summary_claude_claude_sonnet_4_5.md
   paper_summary_<provider>_<model>.html               # same content, styled standalone page w/ embedded figures & tables
   paper_summary_with_layout_<model>.md                # layout-preserving summary (see below)
+  paper_summary_with_layout_<model>.html              # same content, rendered as a styled standalone page
 ```
 
 Three independent cache layers, all gitignored (`papers/` is a local cache, not meant
@@ -92,10 +93,11 @@ to be committed):
   exactly (same text, same nesting, same order) with each section's content replaced
   by a concise summary of *only* that section -- good for skimming a paper in its own
   shape rather than a re-organized one. Uses a separate prompt that explicitly
-  instructs the model to leave headings untouched. Cached the same way -- if the file
-  already exists for the current model, it's read back as-is with no LLM call.
-  Skipped entirely for papers with no HTML rendering (nothing to preserve the layout
-  of).
+  instructs the model to leave headings untouched. The matching `.html` renders that
+  markdown (headings, paragraphs, lists) as a styled standalone page. Cached the same
+  way -- if the `.md` already exists for the current model, it's read back as-is with
+  no LLM call (and the `.html` is regenerated from it if missing). Skipped entirely
+  for papers with no HTML rendering (nothing to preserve the layout of).
 
 Delete a paper's directory (or just a specific `paper_summary*` file) to force a
 re-fetch/re-summarize.
